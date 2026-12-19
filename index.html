@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文題目解題器（支援文字輸入與拍照掃描）</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 瀏覽器端 OCR 引擎（僅在使用拍照掃描時運作） -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>英文題目解題器</h1>
+      <p>免 API Key｜支援直接輸入文字或拍照掃描解題</p>
+    </header>
+
+    <section class="card">
+      <div class="notice">
+        首次按下解題會下載約 350MB 本地 AI 模型（下載後自動快取於瀏覽器），建議在 Wi-Fi 環境下使用。
+      </div>
+
+      <!-- 模式切換分頁 -->
+      <div class="tabs" role="tablist">
+        <button id="tabTextBtn" class="tab-btn active" role="tab" aria-selected="true">
+          直接輸入題目
+        </button>
+        <button id="tabScanBtn" class="tab-btn" role="tab" aria-selected="false">
+          拍照 / 圖片掃描
+        </button>
+      </div>
+
+      <!-- 模式一：手動輸入文字 -->
+      <div id="textPanel" class="tab-panel">
+        <label for="questionInput" class="field-label">請輸入或貼上英文題目（含選項）：</label>
+        <textarea
+          id="questionInput"
+          rows="6"
+          placeholder="例如：
+She _____ to school by bus every morning.
+(A) go
+(B) goes
+(C) going
+(D) went"
+        ></textarea>
+
+        <div class="text-actions">
+          <button id="exampleBtn" class="btn secondary" type="button">填入範例題</button>
+          <button id="clearTextBtn" class="btn secondary" type="button">清除文字</button>
+        </div>
+
+        <button id="solveTextBtn" class="btn primary full-width" type="button">
+          開始解題
+        </button>
+      </div>
+
+      <!-- 模式二：拍照 / 上傳圖片掃描 -->
+      <div id="scanPanel" class="tab-panel hidden">
+        <div class="action-buttons">
+          <button id="openCameraBtn" class="btn primary" type="button">開啟即時相機</button>
+          <button id="uploadBtn" class="btn secondary" type="button">拍照 / 選擇圖片</button>
+          <input
+            type="file"
+            id="uploadInput"
+            accept="image/*"
+            capture="environment"
+            hidden
+          />
+        </div>
+
+        <!-- 即時相機預覽 -->
+        <div id="cameraContainer" class="media-box hidden">
+          <video id="video" autoplay playsinline></video>
+          <div class="media-controls">
+            <button id="captureBtn" class="btn success" type="button">擷取題目</button>
+            <button id="closeCameraBtn" class="btn danger" type="button">關閉相機</button>
+          </div>
+        </div>
+
+        <!-- 圖片預覽 -->
+        <div id="previewContainer" class="media-box hidden">
+          <img id="previewImg" alt="題目預覽圖" />
+          <div class="media-controls">
+            <button id="clearImgBtn" class="btn danger" type="button">清除重拍</button>
+          </div>
+        </div>
+
+        <canvas id="canvas" hidden></canvas>
+
+        <button id="solveScanBtn" class="btn primary full-width" type="button" disabled>
+          掃描圖片並解題
+        </button>
+      </div>
+
+      <!-- 載入狀態與錯誤訊息 -->
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <span id="loadingText">處理中...</span>
+      </div>
+      <div id="errorBox" class="error-box hidden"></div>
+    </section>
+
+    <!-- 解題結果區 -->
+    <section id="resultSection" class="card result-card hidden">
+      <h2>解題結果</h2>
+
+      <div class="result-block">
+        <h3>本次題目</h3>
+        <div id="displayQuestion" class="question-preview"></div>
+      </div>
+
+      <div class="result-block highlight">
+        <h3>AI 解答與解析</h3>
+        <div id="resultOutput" class="result-text"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
